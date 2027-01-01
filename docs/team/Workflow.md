@@ -1,40 +1,47 @@
-# Workflow PDC-8
+# Tim PDC-8: Export Package
 
-`pdc-8-(fungsi)` -> `pdc-8` (fork tim) -> `drestanto:main` (PR akhir)
+Membungkus data aplikasi (`library.db` + media + `manifest.json`) menjadi satu file `.portfolioorg` untuk dipindah ke komputer lain.
 
-## Branch dan commit
-| Orang | Branch | Contoh commit |
-|---|---|---|
-| Billy | `pdc-8-router` | `(pdc-8-router) isi _run_export` |
-| Ahmad | `pdc-8-snapshot` | `(pdc-8-snapshot) isi _snapshot_db` |
-| Ferry | `pdc-8-zip` | `(pdc-8-zip) isi _write_zip` |
-| Nawaf | `pdc-8-verifikasi` | `(pdc-8-verifikasi) isi verify_package` |
-| Orang 5 | `pdc-8-fat32` | `(pdc-8-fat32) isi is_fat32` |
+**Deadline:** 7 Januari 2027, 23:59 WIB (target internal 6 Januari).
 
-Format: `(pdc-8-fungsi) apa yang benar-benar dikerjakan`.
+## Aturan commit (wajib)
+Semua commit masuk lewat branch `pdc-8` di `ferrysinaga/portfolio-organizer`, **bukan `main`**.
 
-## Langkah
-```bash
-git checkout pdc-8
-git pull
-git checkout -b pdc-8-zip        # ganti sesuai bagianmu
+- **Summary:** `[PDC-8] apa yang dikerjakan`, pakai bahasa Indonesia
+- **Description:** wajib diisi, tidak boleh kosong. Tulis poin-poin perubahan yang benar-benar dibuat.
+- Jangan tulis `#14`, `Refs`, atau link issue.
 
-# kerjakan, lalu tes
-git add apps/backend/app/transfer
-git status
-git commit -m "(pdc-8-zip) isi _write_zip"
-git push -u origin pdc-8-zip
+Contoh:
+
+**Summary**
+```text
+[PDC-8] Memperbarui profil tim dan workflow
 ```
 
-## Pull request
-- **base repository:** `ferrysinaga/portfolio-organizer`
-- **base:** `pdc-8`
-- **compare:** branch kamu
-- Minta 1 teman review sebelum merge.
+**Description**
+```text
+- Melengkapi data anggota di team-profile.md
+- Memperbarui format nama branch dan judul commit di Workflow.md
+- Menegaskan semua pekerjaan masuk ke branch pdc-8
+```
 
-## Aturan
-- Commit dari akun sendiri, sesuai yang benar-benar dikerjakan.
-- Selama di fork, jangan tulis `#14` atau link issue.
-- Jangan commit `uji_import.py`.
-- PR akhir berjudul `[PDC-8] Export Package`, isi `Closes #14`, tanpa folder `docs/team`.
-- Jangan tambahin Refs drestanto#14 dalam pesan commit
+## Isi folder
+| File | Isinya |
+|---|---|
+| `team-profile.md` | Anggota dan bagiannya |
+| `Workflow.md` | Aturan branch, commit, dan PR |
+| `KONTRAK-PDC9.md` | Usulan format package untuk PDC-9 |
+| `reflections/` | Draf refleksi |
+
+## Definition of Done
+- [ ] Manifest dan semua hash cocok 100%
+- [ ] Export jalan sebagai job async (`202` + `job_id`)
+- [ ] Progress naik seiring file masuk ke zip
+- [ ] Ribuan file tidak membuat backend hang
+- [ ] Package bisa di-import PDC-9
+
+## Menjalankan tes
+Dari `apps/backend` dengan `.venv` aktif:
+```bash
+python -m pytest app/transfer tests -q
+```
