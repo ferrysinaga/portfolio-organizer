@@ -7,7 +7,7 @@ Membungkus data aplikasi (`library.db` + media + `manifest.json`) menjadi satu f
 ## Aturan commit (wajib)
 Semua commit masuk lewat branch `pdc-8` di `ferrysinaga/portfolio-organizer`, **bukan `main`**.
 
-- **Summary:** `[PDC-8] apa yang dikerjakan`, pakai bahasa Indonesia
+- **Summary:** `[PDC-8] apa yang dikerjakan`, pakai Inggris
 - **Description:** wajib diisi, tidak boleh kosong. Tulis poin-poin perubahan yang benar-benar dibuat.
 - Jangan tulis `#14`, `Refs`, atau link issue.
 
@@ -15,14 +15,15 @@ Contoh:
 
 **Summary**
 ```text
-[PDC-8] Memperbarui profil tim dan workflow
+[PDC-8] export package dan job async
 ```
 
 **Description**
 ```text
-- Melengkapi data anggota di team-profile.md
-- Memperbarui format nama branch dan judul commit di Workflow.md
-- Menegaskan semua pekerjaan masuk ke branch pdc-8
+- Add export package, router, tests, and benchmarks
+- `_run_export` marks jobs as completed, canceled, or failed
+- 10 PDC-8 tests pass
+- Need PDC-7 job module to run via server
 ```
 
 ## Isi folder
