@@ -1,57 +1,42 @@
-"""PDC-1: CRUD Activity/Participant/Result. Lihat app/models/README.md untuk tugas lengkap."""
-import uuid
+"""
+Entry point FastAPI. Menggabungkan semua router modul. JANGAN taruh logic bisnis di sini --
+logic masing-masing modul ada di foldernya sendiri (app/routers, app/ingest, dst).
 
-from fastapi import APIRouter
-from pydantic import BaseModel
+Jalankan dengan: uvicorn app.main:app --reload
+"""
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
-from app.db import get_connection
-from app.models.migrate import init_schema
+from app.routers import activities, portfolios
+from app.jobs.router import router as jobs_router
+from app.transfer.router import router as export_router
 
-router = APIRouter(prefix="/activities", tags=["activities"])
+app = FastAPI(title="Portfolio Organizer — Backend", version="0.1.0")
 
-
-class ActivityIn(BaseModel):
-    type: str
-    title: str
-    date: str
-    description: str | None = None
-
-
-@router.on_event("startup")
-def _ensure_schema():
-    init_schema(get_connection())
-
-
-@router.post("")
-def create_activity(payload: ActivityIn):
-    # TODO (PDC-1): simpan ke tabel activities, pakai uuid.uuid4() sebagai id.
-    activity_id = str(uuid.uuid4())
-    raise NotImplementedError("TODO: insert ke tabel activities, lalu return objeknya")
+app.include_router(activities.router)
+app.include_router(portfolios.router)
+app.include_router(jobs_router)
+app.include_router(export_router)
+# TODO (modul lain): daftarkan router modulmu di sini kalau bikin router baru,
+# contoh: dari app.search import router sebagai search_router, lalu app.include_router(search_router)
 
 
-@router.get("")
-def list_activities():
-    """Sudah jalan sebagai contoh pola -- lihat README.md untuk kenapa ini dikasih utuh.
-    TODO (PDC-1): tambahkan pagination/filter kalau datanya sudah banyak (skala SPEC.md §2)."""
-    conn = get_connection()
-    rows = conn.execute("SELECT * FROM activities ORDER BY date DESC").fetchall()
-    return {"items": [dict(row) for row in rows]}
+@app.exception_handler(NotImplementedError)
+def not_implemented_handler(request: Request, exc: NotImplementedError):
+    """Supaya endpoint yang masih TODO balas 501 JSON rapi (format SPEC.md §6), bukan crash
+    500 polos. Frontend/BFF sudah menangani status 501 ini dengan baik -- lihat
+    apps/frontend/src/shared/api.js. Jangan hapus handler ini."""
+    return JSONResponse(
+        status_code=501,
+        content={
+            "code": "NOT_IMPLEMENTED",
+            "message": str(exc) or "Endpoint ini belum diimplementasikan.",
+            "details": {"path": str(request.url.path)},
+        },
+    )
 
 
-@router.get("/{activity_id}")
-def get_activity(activity_id: str):
-    # TODO (PDC-1): SELECT by id, 404 kalau tidak ada.
-    raise NotImplementedError("TODO: get activity by id")
-
-
-@router.put("/{activity_id}")
-def update_activity(activity_id: str, payload: ActivityIn):
-    # TODO (PDC-1): UPDATE activities SET ... WHERE id = ?
-    raise NotImplementedError("TODO: update activity")
-
-
-@router.delete("/{activity_id}")
-def delete_activity(activity_id: str):
-    # TODO (PDC-1): DELETE FROM activities WHERE id = ?. Pertimbangkan: apakah Media terkait
-    # ikut terhapus atau cuma di-unlink? Diskusikan dengan PDC-2.
-    raise NotImplementedError("TODO: delete activity")
+@app.get("/health")
+def health():
+    """Dipakai BFF untuk cek backend masih hidup (lihat SPEC.md §6 soal backend mati total)."""
+    return {"status": "ok"}
